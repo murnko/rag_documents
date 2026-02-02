@@ -12,8 +12,12 @@ with open(CONFIG_PATH, "r") as f:
 
 # Access patterns
 DATA_DIR = config.get("data_dir", "data/")
-TRANSCRIPT_ZIP_URL = config.get("transcript_zip_url")
 VECTOR_STORE = config.get("vector_store", "FAISS")
 RETRIEVAL_METHOD = config.get("retrieval_method", "with_neighbors")
+DATA_SOURCES = config.get("data_sources", {})
+ZIP_SOURCES = config.get("zip_sources", [])
+
 # Secrets
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
+TICKTICK_API_KEY = os.getenv("TICKTICK_API_KEY")
+RAINDROP_API_KEY = os.getenv("RAINDROP_API_KEY")

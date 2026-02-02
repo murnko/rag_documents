@@ -8,7 +8,7 @@ import tempfile
 import traceback
 import zipfile
 from pathlib import Path
-from typing import List
+from typing import List, Optional
 
 import faiss
 import numpy as np
@@ -165,6 +165,42 @@ class DocsLoader:
         self.chunks = self._chunk_docs(self.docs)
         self.vector_store.add_documents(self.chunks)
         self.vector_store.save(index_path)
+
+    def load_from_connector(
+        self,
+        connector,
+        index_path: str = "faiss.index",
+        incremental: bool = True,
+    ):
+        """
+        Load documents from an API-based connector.
+        
+        Args:
+            connector: BaseConnector instance (TickTickConnector, RaindropConnector, etc.)
+            index_path: Path to save the FAISS index
+            incremental: If True, only process new/updated items
+        """
+        logger.info(f"Loading documents from {connector.__class__.__name__}")
+        
+        # Sync data from the connector
+        documents = connector.sync(incremental=incremental)
+        
+        if not documents:
+            logger.warning("No documents returned from connector")
+            return
+        
+        logger.info(f"Processing {len(documents)} documents from connector")
+        
+        # Chunk the documents
+        self.chunks = self._chunk_docs(documents)
+        
+        # Add to vector store
+        self.vector_store.add_documents(self.chunks)
+        
+        # Save the index
+        self.vector_store.save(index_path)
+        
+        logger.info(f"Successfully processed {len(self.chunks)} chunks from connector")
 
     def load_from_disk(
         self, index_path: str = "faiss.index", meta_path: str = "meta.pkl"

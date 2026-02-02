@@ -1,10 +1,31 @@
 {
     "data_dir": "data/",
     "docs_dir": "data/docs",
-    "transcript_zip_url": "https://altimetrik-recruiting-technical-assessment-assets.s3.us-east-1.amazonaws.com/Earnings%20Call%20Transcripts.zip",
     "embedding_model": "text-embedding-3-small",
     "vector_store": "FAISS",
     "retrieval_method": "with_neighbors",
     "chunk_size": 1000,
-    "chunk_overlap": 200
+    "chunk_overlap": 200,
+    "zip_sources": [
+        {
+            "name": "salesforce_transcripts",
+            "enabled": true,
+            "url": "https://altimetrik-recruiting-technical-assessment-assets.s3.us-east-1.amazonaws.com/Earnings%20Call%20Transcripts.zip",
+            "description": "Salesforce earnings call transcripts"
+        }
+    ],
+    "data_sources": {
+        "ticktick": {
+            "enabled": true,
+            "type": "api",
+            "sync_interval_hours": 24,
+            "api_base_url": "https://api.ticktick.com/open/v1"
+        },
+        "raindrop": {
+            "enabled": true,
+            "type": "api",
+            "sync_interval_hours": 24,
+            "api_base_url": "https://api.raindrop.io/rest/v1"
+        }
+    }
 }

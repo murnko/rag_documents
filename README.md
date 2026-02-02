@@ -1,6 +1,6 @@
-# RAG Salesforce Earnings Assistant
+# RAG Multi-Source Document Assistant
 
-This is a Retrieval-Augmented Generation (RAG) application built to parse, embed, and query Salesforce earnings call transcripts using LangChain, FAISS, and Chainlit.
+This is a Retrieval-Augmented Generation (RAG) application built to parse, embed, and query multiple data sources including ZIP archives (PDFs, documents), TickTick tasks, and Raindrop bookmarks using LangChain, FAISS, and Chainlit.
 
 ## Project Structure
 
@@ -8,6 +8,7 @@ This is a Retrieval-Augmented Generation (RAG) application built to parse, embed
 .
 └── src/
     ├── config/         # Configuration files and environment variables
+    ├── data_connector/ # API-based data source connectors (TickTick, Raindrop)
     ├── data_ingestion/ # Data loading and vectorization modules
     ├── retrieval/      # Retriever implementation and graph processing
     ├── scripts/        # Vectorization and utility pipelines
@@ -26,7 +27,11 @@ This is a Retrieval-Augmented Generation (RAG) application built to parse, embed
 1. Create a `secrets.env` file in `src/config/` with the following variables:
    ```env
    OPENAI_API_KEY=
+   TICKTICK_API_KEY=
+   RAINDROP_API_KEY=
    ```
+
+2. Configure data sources in `src/config/config.json` to enable/disable specific connectors
 
 ## Running with Docker
 
@@ -89,7 +94,53 @@ Fix it by either:
 
 ## Usage
 
-1. Download Salesforce earnings call transcripts
+### Data Ingestion
+
+The application supports multiple data sources:
+- **ZIP Archives**: Any ZIP file containing PDFs or documents
+- **TickTick**: Tasks, notes, and lists
+- **Raindrop**: Bookmarks and collections
+
+Run the vectorization pipeline:
+
+```bash
+cd src
+
+# List all configured data sources
+python scripts/run_vectorize_pipeline.py --list-sources
+
+# Sync all enabled data sources
+python scripts/run_vectorize_pipeline.py --source all
+
+# Sync specific sources (use the name from config)
+python scripts/run_vectorize_pipeline.py --source ticktick
+python scripts/run_vectorize_pipeline.py --source raindrop
+python scripts/run_vectorize_pipeline.py --source salesforce_transcripts
+
+# Force full sync (re-fetch everything)
+python scripts/run_vectorize_pipeline.py --source all --full-sync
+```
+
+#### Adding ZIP Sources
+
+Edit `src/config/config.json` to add new ZIP sources:
+
+```json
+"zip_sources": [
+  {
+    "name": "my_documents",
+    "enabled": true,
+    "url": "https://example.com/documents.zip",
+    "description": "My custom document collection"
+  }
+]
+```
+
+For detailed connector usage, see [CONNECTOR_USAGE.md](CONNECTOR_USAGE.md)
+
+### Query Interface
+
+1. Start the Chainlit application
 2. Wait for the processing and vectorization to complete
 3. Start querying the data using natural language
 
