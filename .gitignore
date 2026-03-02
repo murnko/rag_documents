@@ -20,6 +20,8 @@ tmp_files/
 # Data and indexes
 faiss.index/
 data/
+scraper_output/
+*.db
 
 # Pandoc
 pandoc-*

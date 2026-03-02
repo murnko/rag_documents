@@ -8,11 +8,12 @@ from langchain_core.documents import Document
 from config import settings
 from data_ingestion.document_chunker import DocSplitter
 from data_ingestion.chunks_schema import Chunk, ChunkMetadata
+from data_ingestion.pipeline_db import PipelineDB
 
 logger = logging.getLogger(__name__)
 
 
-def run_chunking(documents: List[Document]) -> List[Chunk]:
+def run_chunking(documents: List[Document], use_db: bool = True) -> List[Chunk]:
     """
     Chunk documents into smaller pieces.
     
@@ -29,10 +30,14 @@ def run_chunking(documents: List[Document]) -> List[Chunk]:
     """
     logger.info(f"Chunking {len(documents)} documents")
     
+    # Initialize database
+    db = PipelineDB() if use_db else None
+    
     # Initialize text splitter
     text_splitter = DocSplitter()
     
     all_chunks = []
+    doc_chunk_counts = {}  # Track chunk count per document
     all_metadata = [
         "source_doc",
         "source_path",
@@ -72,9 +77,24 @@ def run_chunking(documents: List[Document]) -> List[Chunk]:
                 )
                 all_chunks.append(chunk_obj)
                 
+                # Track chunk count
+                item_id = doc.metadata.get('bookmark_id') or doc.metadata.get('task_id')
+                if item_id:
+                    doc_chunk_counts[item_id] = doc_chunk_counts.get(item_id, 0) + 1
+            
+            # Mark as chunked in DB
+            if use_db and db:
+                item_id = doc.metadata.get('bookmark_id') or doc.metadata.get('task_id')
+                if item_id:
+                    db.mark_chunked(item_id, doc_chunk_counts.get(item_id, 0))
+                
         except Exception as e:
             logger.error(f"Failed to chunk document: {e}", exc_info=True)
             continue
     
     logger.info(f"Created {len(all_chunks)} chunks from {len(documents)} documents")
+    
+    if use_db and db:
+        db.close()
+    
     return all_chunks

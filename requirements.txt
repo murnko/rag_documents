@@ -23,3 +23,10 @@ chainlit==2.5.5
 # API connectors
 requests>=2.31.0
 python-dotenv>=1.0.0
+
+# Database
+sqlalchemy>=2.0.0
+
+# Web scraping
+beautifulsoup4>=4.12.0
+lxml>=5.0.0

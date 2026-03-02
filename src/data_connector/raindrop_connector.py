@@ -2,6 +2,7 @@
 
 import hashlib
 import logging
+import re
 from datetime import datetime
 from typing import Dict, List, Optional
 
@@ -214,6 +215,9 @@ class RaindropConnector(BaseConnector):
                 created = bookmark.get("created")
                 last_update = bookmark.get("lastUpdate")
                 
+                # Create safe filename from URL
+                url_safe = re.sub(r'[^\w\-_.]', '_', url.replace('https://', '').replace('http://', ''))[:100]
+                
                 metadata = {
                     "source": "raindrop",
                     "bookmark_id": str(bookmark.get("_id", "")),
@@ -224,6 +228,11 @@ class RaindropConnector(BaseConnector):
                     "created": created,
                     "lastUpdate": last_update,
                     "domain": domain,
+                    # Required chunking fields
+                    "source_doc": title,
+                    "source_path": url,
+                    "source_sanitized": url_safe,
+                    "num_pages": 1,
                 }
                 
                 # Create document

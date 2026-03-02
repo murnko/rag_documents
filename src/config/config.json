@@ -25,7 +25,13 @@
             "enabled": true,
             "type": "api",
             "sync_interval_hours": 24,
-            "api_base_url": "https://api.raindrop.io/rest/v1"
+            "api_base_url": "https://api.raindrop.io/rest/v1",
+            "web_scraping": {
+                "enabled": true,
+                "method": "beautifulsoup",
+                "rate_limit_delay": 0.5,
+                "timeout": 30
+            }
         }
     }
 }

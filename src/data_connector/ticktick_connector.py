@@ -202,15 +202,22 @@ class TickTickConnector(BaseConnector):
                 created_time = task.get("createdTime")
                 modified_time = task.get("modifiedTime")
                 
+                task_id = task.get("id", "")
+                
                 metadata = {
                     "source": "ticktick",
-                    "task_id": task.get("id", ""),
+                    "task_id": task_id,
                     "title": title,
                     "list_name": list_name,
                     "status": status,
                     "doc_hash": task_hash,
                     "created_date": datetime.fromtimestamp(int(created_time) / 1000).isoformat() if created_time else None,
                     "modified_date": datetime.fromtimestamp(int(modified_time) / 1000).isoformat() if modified_time else None,
+                    # Required chunking fields
+                    "source_doc": title,
+                    "source_path": f"ticktick/{list_name}/{task_id}",
+                    "source_sanitized": task_id,
+                    "num_pages": 1,
                 }
                 
                 # Create document

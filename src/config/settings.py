@@ -21,3 +21,4 @@ ZIP_SOURCES = config.get("zip_sources", [])
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
 TICKTICK_API_KEY = os.getenv("TICKTICK_API_KEY")
 RAINDROP_API_KEY = os.getenv("RAINDROP_API_KEY")
+JINA_API_KEY = os.getenv("JINA_API_KEY")  # Optional: For Jina AI Reader

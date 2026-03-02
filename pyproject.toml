@@ -4,7 +4,12 @@ version = "0.1.0"
 description = "RAG application using LangChain and Chainlit"
 readme = "README.md"
 authors = ["John Doe <john.doe@example.com>"]
-packages = [{ include = "src" }]
+packages = [
+    { include = "scripts", from = "src" },
+    { include = "config", from = "src" },
+    { include = "data_connector", from = "src" },
+    { include = "data_ingestion", from = "src" }
+]
 
 [tool.poetry.dependencies]
 python = "^3.10"
